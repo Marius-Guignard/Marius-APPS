@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marius-APPS — Cubix, Conducteur de véhicule, Équipes</title>
+<meta name="description" content="Marius-APPS : mes applications gratuites — Cubix (jeu de construction en voxels, jouer en ligne ou installer), Conducteur de véhicule (jeu de conduite de bus en 3D) et Équipes (messagerie avec appels audio et vidéo).">
+<meta name="keywords" content="Marius-APPS, Cubix, Conducteur de véhicule, Équipes, jeu voxel, jeu de bus, messagerie, applications gratuites">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://marius-guignard.github.io/Marius-APPS/">
+<meta property="og:type" content="website"><meta property="og:title" content="Marius-APPS"><meta property="og:description" content="Cubix, Conducteur de véhicule et Équipes : mes applications gratuites, à installer ou à jouer en ligne."><meta property="og:url" content="https://marius-guignard.github.io/Marius-APPS/"><meta property="og:image" content="https://marius-guignard.github.io/Marius-APPS/img/icon.png">
+<link rel="icon" href="img/icon.png">
+
+<meta name="claude:search" content="Page d'accueil « Bienvenue dans Marius-APPS » : un titre centré et trois liens verts (Cubix, Conducteur de véhicule, Équipes) sur un fond noir technologique animé, avec réseau de points reliés et grille lumineuse. Chaque lien ouvre la fiche d'une application avec un bouton pour ouvrir son site et un bouton pour la télécharger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Ambiance : noir bleuté, vert électrique (le vert de la maquette), réseau de points animé. Disposition : titre centré, liens alignés à gauche. */
+:root{
+  --fond:#05090f; --vert:#00c060; --vert-vif:#2ee88a; --texte:#eaf2f6; --doux:#97a9b4; --bord:#1b2d38; --panneau:rgba(10,20,28,.82);
+  --titre:'Chakra Petch','Trebuchet MS',system-ui,sans-serif; --corps:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--fond);color:var(--texte);font-family:var(--corps);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--vert-vif);outline-offset:4px;border-radius:4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><main style="padding:24px;font-family:sans-serif;color:#fff;background:#05090f"><h1>Bienvenue dans Marius-APPS</h1><ul><li><a href="https://marius-guignard.github.io/Cubix/">Cubix</a> : jeu de création en voxels, bac à sable inspiré de Luanti.</li><li><a href="https://marius-guignard.github.io/Conducteur-De-Vehicule/">Conducteur de véhicule</a> : jeu de conduite de bus en 3D.</li><li><a href="https://github.com/Marius-Guignard/equipes/releases/latest">Équipes</a> : messagerie avec appels audio et vidéo.</li></ul></main></noscript>
+
+<style>
+.decor{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(0,192,96,.16),transparent 70%),radial-gradient(ellipse 60% 50% at 90% 100%,rgba(20,120,200,.14),transparent 70%),var(--fond)}
+.decor .quadrillage{position:absolute;inset:0;background-image:linear-gradient(rgba(0,192,96,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(0,192,96,.09) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 35%,#000 15%,transparent 80%);mask-image:radial-gradient(ellipse 80% 75% at 50% 35%,#000 15%,transparent 80%)}
+.decor .balayage{position:absolute;left:0;right:0;top:-160px;height:160px;background:linear-gradient(transparent,rgba(46,232,138,.07),transparent);animation:balayer 11s linear infinite}
+@keyframes balayer{to{transform:translateY(calc(100vh + 320px))}}
+.decor canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<div class="decor" aria-hidden="true">
+  <div class="quadrillage"></div>
+  <canvas id="reseau"></canvas>
+  <div class="balayage"></div>
+</div>
+
+<style>
+.page{position:relative;z-index:1;min-height:100vh;padding:clamp(28px,6vh,64px) clamp(18px,6vw,96px) 56px;max-width:1280px;margin:0 auto}
+.accueil h1{font-family:var(--titre);font-weight:600;font-size:clamp(2.1rem,6.4vw,4.8rem);line-height:1.05;margin:0 0 clamp(36px,9vh,88px);text-align:center;letter-spacing:.01em;text-wrap:balance;text-shadow:0 0 38px rgba(0,192,96,.32)}
+.accueil h1 span{color:var(--vert-vif)}
+.liste{display:flex;flex-direction:column;gap:clamp(18px,4.6vh,40px);align-items:flex-start;margin:0;padding:0;list-style:none}
+.lien{display:inline-flex;align-items:baseline;gap:.5em;font-family:var(--titre);font-weight:500;font-size:clamp(1.7rem,4.8vw,3.4rem);line-height:1.15;color:var(--vert);text-decoration:none;padding:.05em 0;position:relative;transition:color .2s,text-shadow .2s}
+.lien .fl{display:inline-block;transition:transform .2s}
+.lien::after{content:"";position:absolute;left:0;bottom:-.08em;height:2px;width:0;background:var(--vert-vif);box-shadow:0 0 12px var(--vert-vif);transition:width .25s}
+.lien:hover,.lien:focus-visible{color:var(--vert-vif);text-shadow:0 0 24px rgba(46,232,138,.55)}
+.lien:hover::after,.lien:focus-visible::after{width:100%}
+.lien:hover .fl,.lien:focus-visible .fl{transform:translateX(.3em)}
+</style>
+<div class="page">
+
+  <main class="accueil" data-vue="accueil">
+    <h1>Bienvenue dans <span>Marius-APPS</span></h1>
+    <ul class="liste">
+      <li><a class="lien" href="#cubix">Cubix <span class="fl">&gt;</span></a></li>
+      <li><a class="lien" href="#conducteur">Conducteur de véhicule <span class="fl">&gt;</span></a></li>
+      <li><a class="lien" href="#equipes">Équipes <span class="fl">&gt;</span></a></li>
+    </ul>
+  </main>
+
+<style>
+.fiche{--a:#7bc74d;--teinte:#183225;max-width:940px;margin:0 auto}
+.retour{display:inline-flex;gap:.5em;align-items:center;font-family:var(--titre);font-weight:500;font-size:1.05rem;color:var(--vert);text-decoration:none;margin-bottom:28px;padding:6px 0}
+.retour:hover{color:var(--vert-vif)}
+.corps{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,44px);align-items:center;background:var(--panneau);border:1px solid var(--bord);border-radius:20px;padding:clamp(18px,3vw,32px);backdrop-filter:blur(6px)}
+.fiche .vue{background:var(--teinte);border-radius:14px;min-height:260px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.06)}
+.fiche .vue svg{height:210px;width:auto;max-width:88%}
+.fiche h2{font-family:var(--titre);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.9rem);line-height:1.08;margin:0 0 12px}
+.fiche .desc{margin:0 0 16px;color:var(--doux);font-size:1.06rem;text-wrap:pretty}
+.puces{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.puces li{font-size:.84rem;font-weight:500;padding:3px 12px;border-radius:99px;border:1px solid var(--bord);background:rgba(255,255,255,.03)}
+.puces li b{color:var(--a);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;border:2px solid var(--a);transition:transform .15s,background .15s}
+.bt.plein{background:var(--a);color:#07110c}
+.bt.vide{background:transparent;color:var(--texte)}
+.bt:hover{transform:translateY(-2px)}
+.bt.vide:hover{background:rgba(255,255,255,.07)}
+.cubix{--a:#7bc74d;--teinte:#183225}
+.bus{--a:#f2b53c;--teinte:#3a2d12}
+.equipes{--a:#f22b5b;--teinte:#2a0845}
+.avert{margin:22px 0 0;color:var(--doux);font-size:.9rem;max-width:44em;text-wrap:pretty}
+@media (max-width:720px){.corps{grid-template-columns:1fr}.fiche .vue{min-height:210px}.fiche .vue svg{height:170px}}
+</style>
+
+  <section class="cn" data-vue="cubix" hidden>
+    <a class="retour" href="#accueil">&lt; Accueil</a>
+    <div class="cn-in">
+      <div class="cn-ico"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,12 88,32 50,52 12,32" fill="#62ab3b"/><polygon points="12,32 50,52 50,92 12,72" fill="#7a5233"/><polygon points="50,52 88,32 88,72 50,92" fill="#62472c"/><polygon points="12,32 50,52 50,60 12,40" fill="#4e8f2d"/><polygon points="50,52 88,32 88,40 50,60" fill="#3f7524"/></svg></div>
+      <h2>Bienvenue sur Cubix</h2>
+      <p class="cn-t">Un jeu de création en voxels, bac à sable inspiré de Luanti, avec quelques fonctionnalités en plus.</p>
+      <p class="cn-t">Un jeu en musique, toujours en construction et mis à jour automatiquement.</p>
+      <div class="cn-btns">
+        <div class="cn-c"><a data-repo="Cubix" data-asset="\.exe$" class="cn-b cn-bleu" href="https://github.com/Marius-Guignard/Cubix/releases/latest/download/Cubix-Setup.exe">Installer Cubix</a><small>Windows · environ 80 Mo</small></div>
+        <div class="cn-c"><a class="cn-b cn-vert" data-jeu href="https://marius-guignard.github.io/Cubix/jouer.html">Jouer en ligne</a><small>Dans ton navigateur, sans installer</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cd" data-vue="conducteur" hidden>
+    <a class="retour" href="#accueil">&lt; Accueil</a>
+    <div class="cd-in">
+      <h2><small>Bienvenue sur</small>Conducteur de véhicule</h2>
+      <div class="cd-btns">
+        <a data-repo="Conducteur-De-Vehicule" data-asset="Marius-Setup.*\.exe$" class="cd-b cd-bleu" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-Setup-1.0.0.exe">Installer Conducteur de véhicule</a>
+        <a class="cd-b cd-vert" data-jeu href="https://marius-guignard.github.io/Conducteur-De-Vehicule/jouer/">Jouer en ligne</a>
+        <a class="cd-b cd-or" data-jeu href="https://marius-guignard.github.io/Conducteur-De-Vehicule/plans/">Dessiner ma propre ville</a>
+      </div>
+      <p class="cd-t">Conduisez un bus en 3D : démarrez le moteur, passez les rapports, desservez les arrêts et suivez la ligne 357 entre La Ciotat et Ceyreste. Importez le plan de votre propre ville.</p>
+      <p class="cd-o"><b>Autres téléchargements :</b> <a data-repo="Conducteur-De-Vehicule" data-asset="Stephan-Setup.*\.exe$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Stephan-Setup-1.0.0.exe">Windows · version Stéphan</a> <a data-repo="Conducteur-De-Vehicule" data-asset="Marius-macOS\.zip$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-macOS.zip">macOS</a> <a data-repo="Conducteur-De-Vehicule" data-asset="Marius-macOS-Mojave\.zip$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-macOS-Mojave.zip">macOS Mojave</a> <a data-repo="Conducteur-De-Vehicule" data-asset="Marius.*amd64\.deb$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-1.0.0-linux-amd64.deb">Linux (.deb)</a> <a data-repo="Conducteur-De-Vehicule" data-asset="Marius.*x64\.tar\.gz$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-1.0.0-linux-x64.tar.gz">Linux (.tar.gz)</a></p>
+      <p class="cd-p">Conducteur de véhicule · jeu gratuit</p>
+    </div>
+  </section>
+
+  <section class="eq" data-vue="equipes" hidden>
+    <a class="retour" href="#accueil">&lt; Accueil</a>
+    <div class="eq-img" role="img" aria-label="Bienvenue dans Equipe">
+      <a class="eq-a" data-repo="equipes" data-asset="Setup.*\.exe$" style="left:14%;top:26.5%;width:60%;height:9.5%" href="https://github.com/Marius-Guignard/equipes/releases/download/v1.0.1/Equipes-Setup-1.0.1.exe" aria-label="Installer pour Windows (.exe)"></a>
+      <a class="eq-a" data-repo="equipes" data-asset="\.deb$" style="left:14%;top:45.5%;width:54%;height:9.5%" href="https://github.com/Marius-Guignard/equipes/releases/download/v1.0.1/Equipes-1.0.1-linux.deb" aria-label="Installer pour Linux (.deb)"></a>
+    </div>
+    <a class="eq-son" href="Sonneries-Equipes.zip" download="Sonneries-Equipes.zip">Télécharger des sonneries</a>
+  </section>
+
+</div>
+<div id="jeu" hidden><div class="jeu-bar"><button id="jeu-x" type="button">&lt; Retour</button><span></span></div><iframe id="jeu-f" title="Jeu" allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write" allowfullscreen></iframe></div>
+
+<style>
+.cx{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#8ecfe8;overflow:auto}
+.cx .retour{position:absolute;top:14px;left:18px;z-index:3;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);font-size:1.2rem}
+.cx-haut{background-size:cover;background-position:center;flex:1 1 58%;min-height:340px;display:flex}
+.cx-voile{flex:1;padding:70px clamp(18px,5vw,80px) 30px;text-align:center;background:linear-gradient(rgba(5,12,20,.55),rgba(5,12,20,.4));display:flex;flex-direction:column;justify-content:center}
+.cx h2{font-family:var(--titre);font-weight:600;font-size:clamp(2.6rem,8vw,6.5rem);line-height:1.05;margin:0 0 20px;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.65)}
+.cx-voile p{margin:0 auto;max-width:36em;font-weight:700;font-size:clamp(1.2rem,3vw,2.2rem);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.75);text-wrap:balance}
+.cx-btns{flex:1 1 34%;display:flex;flex-wrap:wrap;gap:clamp(18px,6vw,100px);justify-content:center;align-items:center;padding:24px}
+.cx-b{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(90px,16vh,150px);padding:0 clamp(28px,6vw,90px);border-radius:20px;font-family:var(--titre);font-weight:600;font-size:clamp(1.8rem,5vw,4rem);text-decoration:none;color:#06101a;transition:transform .15s}
+.cx-bleu{background:#5577ff}
+.cx-vert{background:#7bd855}
+.cx-b:hover{transform:scale(1.04)}
+.cx .avert{text-align:center;margin:0;padding:0 18px 18px;color:#1d4157;max-width:none}
+.cb{background:#f2c46b}.cb .cx-haut{background:linear-gradient(160deg,#27324f,#101726)}.cb .cx-voile{background:none}.cb-bus{width:min(260px,50vw);margin:0 auto 18px}.cb .avert{color:#5a3f0a}
+.cn{position:fixed;inset:0;z-index:5;overflow:auto;background:radial-gradient(ellipse 90% 60% at 50% 0%,#1b3270 0%,#0e1a3a 45%,#0a0f1f 80%)}
+.cn .retour{position:absolute;top:14px;left:18px;z-index:2;color:#9db4ff}
+.cn-in{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px clamp(16px,5vw,80px) 40px;gap:0}
+.cn-ico{width:clamp(84px,9vw,120px);aspect-ratio:1;border-radius:26px;background:#14264f;display:grid;place-items:center;box-shadow:0 10px 36px rgba(0,0,0,.45);margin-bottom:clamp(16px,4vh,40px)}
+.cn-ico svg{width:72%}
+.cn h2{font-family:var(--corps);font-weight:300;font-size:clamp(2.4rem,7vw,5.2rem);line-height:1.1;margin:0 0 clamp(14px,3vh,28px);color:#eef1ff}
+.cn-t{max-width:34em;margin:0 0 12px;font-weight:700;font-size:clamp(1.15rem,2.6vw,2rem);line-height:1.35;color:#fff;text-wrap:balance}
+.cn-btns{display:flex;flex-wrap:wrap;gap:clamp(24px,8vw,150px);justify-content:center;margin-top:clamp(28px,8vh,80px)}
+.cn-c{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cn-b{display:inline-block;font-family:var(--corps);font-weight:300;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.15;padding:.06em .3em;border-radius:12px;text-decoration:none;color:#0a0f1f;transition:transform .15s}
+.cn-bleu{background:#5577ff}.cn-vert{background:#7bd855}
+.cn-b:hover{transform:scale(1.04)}
+.cn-c small{color:#7f93d6;font-size:1rem}
+#jeu{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.jeu-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#0a0f1f}
+.jeu-bar button{font:inherit;font-weight:700;background:#7bd855;color:#06101a;border:0;border-radius:8px;padding:8px 16px;cursor:pointer}
+.jeu-bar a{background:#4a63f2;color:#fff!important;font-weight:700;text-decoration:none;border-radius:8px;padding:8px 16px;color:#9db4ff;font-size:.9rem}
+#jeu-f{flex:1;width:100%;border:0;background:#000}
+.cd{position:fixed;inset:0;z-index:5;overflow:auto;background:linear-gradient(rgba(8,12,20,.2),rgba(8,12,20,.4)),url(img/fond.jpg) center/cover #101726}
+.cd .retour{position:absolute;top:14px;left:18px;z-index:2;color:#fff;text-shadow:0 2px 8px #000}
+.cd-in{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 18px 40px;gap:22px}
+.cd h2{margin:0;font-family:var(--corps);font-weight:800;font-size:clamp(2.2rem,7vw,4.6rem);line-height:1.05;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.7)}
+.cd h2 small{display:block;font-size:.5em;font-weight:700;margin-bottom:.15em}
+.cd-btns{display:flex;flex-direction:column;gap:18px;align-items:center}
+.cd-b{display:inline-block;font-family:var(--corps);font-weight:800;font-size:clamp(1.2rem,3vw,1.8rem);padding:16px 34px;border-radius:16px;text-decoration:none;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.4);transition:transform .15s}
+.cd-b:hover{transform:scale(1.04)}
+.cd-bleu{background:#4a63f2}.cd-vert{background:#5fbf4a}.cd-or{background:linear-gradient(90deg,#ffc13c,#ff7a3c)}
+.cd-t{max-width:40em;margin:0;color:#fff;font-size:1.15rem;line-height:1.7;text-shadow:0 2px 10px #000}
+.cd-o{margin:0;color:#fff;text-shadow:0 2px 10px #000;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;max-width:46em}.cd-o a{color:#a9b8ff;font-weight:700}.cd-p{margin:0;color:#e8ecf6;font-size:.95rem;text-shadow:0 2px 8px #000}
+.eq{position:fixed;inset:0;z-index:5;background:#0a0f1f;display:grid;place-items:center}
+.eq .retour{position:absolute;top:14px;left:18px;z-index:3;color:#fff;text-shadow:0 2px 8px #000}
+.eq-img{position:relative;width:min(100vw,calc(100vh*885/484));aspect-ratio:885/484;background:url(img/equipe.png) center/100% 100% no-repeat}
+.eq-son{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#2e7d32;color:#fff;font-weight:700;padding:12px 26px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.5)}.eq-son:hover{background:#388e3c}
+.eq-a{position:absolute;display:block;border-radius:8px;transition:background .15s}
+.eq-a:hover,.eq-a:focus-visible{background:rgba(255,255,255,.18)}
+</style>
+<script>
+(function(){var j=document.getElementById('jeu'),f=document.getElementById('jeu-f');
+document.addEventListener('click',function(e){var a=e.target.closest('a[data-jeu]');if(!a)return;e.preventDefault();f.src=a.href;j.hidden=false});
+document.getElementById('jeu-x').addEventListener('click',function(){j.hidden=true;f.src='about:blank'});})();
+/* Liens d'installation : toujours la dernière version publiée sur GitHub */
+(function(){var cache={};
+function dernier(repo){if(!cache[repo])cache[repo]=fetch('https://api.github.com/repos/Marius-Guignard/'+repo+'/releases/latest').then(function(r){return r.ok?r.json():null}).catch(function(){return null});return cache[repo]}
+document.querySelectorAll('a[data-repo]').forEach(function(a){dernier(a.dataset.repo).then(function(r){if(!r||!r.assets)return;var re=new RegExp(a.dataset.asset),f=r.assets.filter(function(x){return re.test(x.name)})[0];if(f)a.href=f.browser_download_url})});})();
+/* Navigation : #cubix, #conducteur, #equipes ; sinon l'accueil */
+(function () {
+  var vues = ['accueil', 'cubix', 'conducteur', 'equipes'];
+  function route() {
+    var h = (location.hash || '').slice(1), v = vues.indexOf(h) > -1 ? h : 'accueil';
+    document.querySelectorAll('[data-vue]').forEach(function (s) { s.hidden = s.getAttribute('data-vue') !== v; });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route); route();
+})();
+
+/* Fond : réseau de points reliés, attirés un peu par le pointeur */
+(function () {
+  var c = document.getElementById('reseau'), x = c.getContext('2d');
+  var W = 0, H = 0, pts = [], mx = -9999, my = -9999;
+  var calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function taille() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    var n = Math.round(Math.min(120, Math.max(36, W * H / 15000)));
+    pts = [];
+    for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .32, vy: (Math.random() - .5) * .32, r: 1 + Math.random() * 1.6 });
+    dessiner();
+  }
+  function dessiner() {
+    x.clearRect(0, 0, W, H);
+    var L = 150, i, j, p, q, dx, dy, d, a;
+    for (i = 0; i < pts.length; i++) {
+      p = pts[i];
+      for (j = i + 1; j < pts.length; j++) {
+        q = pts[j]; dx = p.x - q.x; dy = p.y - q.y; d = dx * dx + dy * dy;
+        if (d < L * L) { a = 1 - Math.sqrt(d) / L; x.strokeStyle = 'rgba(0,192,96,' + (a * .34).toFixed(3) + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke(); }
+      }
+      dx = p.x - mx; dy = p.y - my; d = dx * dx + dy * dy;
+      if (d < 200 * 200) { a = 1 - Math.sqrt(d) / 200; x.strokeStyle = 'rgba(46,232,138,' + (a * .6).toFixed(3) + ')'; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(mx, my); x.stroke(); }
+      x.fillStyle = 'rgba(46,232,138,.85)'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.2832); x.fill();
+    }
+  }
+  function pas() {
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i]; p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+      if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+    }
+    dessiner();
+    if (!calme) requestAnimationFrame(pas);
+  }
+  window.addEventListener('resize', taille);
+  window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; });
+  window.addEventListener('pointerleave', function () { mx = my = -9999; });
+  taille();
+  if (!calme) requestAnimationFrame(pas);
+})();
+</script>
+</body>
+</html>
