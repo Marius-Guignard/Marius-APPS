@@ -67,6 +67,7 @@ a{color:inherit}
       <li><a class="lien" href="#cubix">Cubix <span class="fl">&gt;</span></a></li>
       <li><a class="lien" href="#conducteur">Conducteur de véhicule <span class="fl">&gt;</span></a></li>
       <li><a class="lien" href="#equipes">Équipes <span class="fl">&gt;</span></a></li>
+      <li><a class="lien" href="#matube">MaTube <span class="fl">&gt;</span></a></li>
     </ul>
   </main>
 
@@ -121,6 +122,18 @@ a{color:inherit}
       <p class="cd-t">Conduisez un bus en 3D : démarrez le moteur, passez les rapports, desservez les arrêts et suivez la ligne 357 entre La Ciotat et Ceyreste. Importez le plan de votre propre ville.</p>
       <p class="cd-o"><b>Autres téléchargements :</b> <a data-repo="Conducteur-De-Vehicule" data-asset="Stephan-Setup.*\.exe$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Stephan-Setup-1.0.0.exe">Windows · version Stéphan</a> <a data-repo="Conducteur-De-Vehicule" data-asset="Marius-macOS\.zip$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-macOS.zip">macOS</a> <a data-repo="Conducteur-De-Vehicule" data-asset="Marius-macOS-Mojave\.zip$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-macOS-Mojave.zip">macOS Mojave</a> <a data-repo="Conducteur-De-Vehicule" data-asset="Marius.*amd64\.deb$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-1.0.0-linux-amd64.deb">Linux (.deb)</a> <a data-repo="Conducteur-De-Vehicule" data-asset="Marius.*x64\.tar\.gz$" href="https://github.com/Marius-Guignard/Conducteur-De-Vehicule/releases/latest/download/Conducteur-de-vehicule-Marius-1.0.0-linux-x64.tar.gz">Linux (.tar.gz)</a></p>
       <p class="cd-p">Conducteur de véhicule · jeu gratuit</p>
+    </div>
+  </section>
+
+  <section class="mt" data-vue="matube" hidden>
+    <a class="retour" href="#accueil">&lt; Accueil</a>
+    <div class="mt-c">
+      <h2>Bienvenue sur MaTube</h2>
+      <p>Colle un lien ou cherche une vidéo, puis choisis de la convertir en MP3 ou en MP4. Gratuit, sans version payante.</p>
+      <a id="mt-i" data-repo="MaTube" data-asset="Setup.*\.exe$" class="mt-b" href="https://github.com/Marius-Guignard/MaTube/releases/latest">Télécharger pour Windows (.exe)</a>
+      <a id="mt-d" data-repo="MaTube" data-asset="\.deb$" class="mt-b" href="https://github.com/Marius-Guignard/MaTube/releases/latest">Télécharger pour Linux (.deb)</a>
+      <a id="mt-o" data-jeu class="mt-b mt-v" href="https://marius-guignard.github.io/MaTube/">Utiliser en ligne</a>
+      <small id="mt-n">Windows · Linux</small>
     </div>
   </section>
 
@@ -183,6 +196,10 @@ a{color:inherit}
 .eq .retour{position:absolute;top:14px;left:18px;z-index:3;color:#fff;text-shadow:0 2px 8px #000}
 .eq-img{position:relative;width:min(100vw,calc(100vh*885/484));aspect-ratio:885/484;background:url(img/equipe.png) center/100% 100% no-repeat}
 .eq-son{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#2e7d32;color:#fff;font-weight:700;padding:12px 26px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.5)}.eq-son:hover{background:#388e3c}
+.mt{position:fixed;inset:0;z-index:5;background:#0a0f1f;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;overflow:auto}
+.mt .retour{position:absolute;top:14px;left:18px;color:#fff;text-shadow:0 2px 8px #000}
+.mt-c{max-width:34em;display:flex;flex-direction:column;align-items:center;gap:18px}.mt-c h2{margin:0;font-weight:300;font-size:clamp(2rem,5vw,3.4rem)}.mt-c p{margin:0;color:#c9d3ea;font-size:1.15rem}
+.mt-b{background:#d32f2f;color:#fff;font-weight:700;font-size:1.2rem;padding:14px 34px;border-radius:10px;text-decoration:none}.mt-b:hover{background:#e53935}.mt-v{background:#2e7d32}.mt-v:hover{background:#388e3c}.mt-c small{color:#9fb0d4}
 .eq-a{position:absolute;display:block;border-radius:8px;transition:background .15s}
 .eq-a:hover,.eq-a:focus-visible{background:rgba(255,255,255,.18)}
 </style>
@@ -191,12 +208,13 @@ a{color:inherit}
 document.addEventListener('click',function(e){var a=e.target.closest('a[data-jeu]');if(!a)return;e.preventDefault();f.src=a.href;j.hidden=false});
 document.getElementById('jeu-x').addEventListener('click',function(){j.hidden=true;f.src='about:blank'});})();
 /* Liens d'installation : toujours la dernière version publiée sur GitHub */
+(function(){var o=document.getElementById('mt-o');if(o)fetch(o.href,{method:'HEAD'}).then(function(r){if(!r.ok)throw 0}).catch(function(){o.removeAttribute('href');o.removeAttribute('data-jeu');o.textContent='En ligne : bientôt disponible';o.style.opacity='.6';o.style.cursor='default'});})();
 (function(){var cache={};
 function dernier(repo){if(!cache[repo])cache[repo]=fetch('https://api.github.com/repos/Marius-Guignard/'+repo+'/releases/latest').then(function(r){return r.ok?r.json():null}).catch(function(){return null});return cache[repo]}
-document.querySelectorAll('a[data-repo]').forEach(function(a){dernier(a.dataset.repo).then(function(r){if(!r||!r.assets)return;var re=new RegExp(a.dataset.asset),f=r.assets.filter(function(x){return re.test(x.name)})[0];if(f)a.href=f.browser_download_url})});})();
+document.querySelectorAll('a[data-repo]').forEach(function(a){dernier(a.dataset.repo).then(function(r){if(!r||!r.assets){if(a.id=='mt-i'||a.id=='mt-d'){a.removeAttribute('href');a.textContent=a.textContent.replace(/\)?$/,')')+' : bientôt disponible';a.style.opacity='.6';a.style.cursor='default'}return}var re=new RegExp(a.dataset.asset),f=r.assets.filter(function(x){return re.test(x.name)})[0];if(f)a.href=f.browser_download_url})});})();
 /* Navigation : #cubix, #conducteur, #equipes ; sinon l'accueil */
 (function () {
-  var vues = ['accueil', 'cubix', 'conducteur', 'equipes'];
+  var vues = ['accueil', 'cubix', 'conducteur', 'equipes', 'matube'];
   function route() {
     var h = (location.hash || '').slice(1), v = vues.indexOf(h) > -1 ? h : 'accueil';
     document.querySelectorAll('[data-vue]').forEach(function (s) { s.hidden = s.getAttribute('data-vue') !== v; });
