@@ -9,7 +9,7 @@
 #gate h1{font-size:22px;margin:0 0 6px}#gate p{margin:0 0 16px;color:#8fa6cc;font-size:14px}
 #gate input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a4a80;background:#070d1a;color:#fff;font-size:16px}
 #gate button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#1fa34a;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
-#gate button.sec{background:#1b3a6b}#gate button.lien{background:none;color:#8fa6cc;font-weight:400;font-size:14px}#gate input+input{margin-top:8px}#gate label.ck{display:flex;align-items:center;gap:10px;text-align:left;margin-top:12px;font-size:14px;color:#c9d8f5;cursor:pointer}#gate label.ck input{width:20px;height:20px;margin:0;flex:none;accent-color:#1fa34a}#gate button:disabled{background:#3a4254;color:#8a93a6;cursor:not-allowed}#gate .err{color:#ff7a7a;min-height:18px;margin-top:10px;font-size:13px}</style>
+#gate button.sec{background:#1b3a6b}#gate button.lien{background:none;color:#8fa6cc;font-weight:400;font-size:14px}#gate input+input{margin-top:8px}#gate label.ck{display:flex;align-items:center;gap:10px;text-align:left;margin-top:12px;font-size:14px;color:#c9d8f5;cursor:pointer}#gate label.ck input{width:20px;height:20px;margin:0;flex:none;accent-color:#1fa34a}#gate button:disabled{background:#3a4254;color:#8a93a6;cursor:not-allowed}#gate .pwb{position:relative;display:block;margin-top:8px}#gate .pwb input{margin:0;padding-right:46px}#gate button.oeil{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;margin:0;padding:0;background:transparent;font-size:18px;border-radius:8px}#gate .err{color:#ff7a7a;min-height:18px;margin-top:10px;font-size:13px}</style>
 <script>
 (function(){
   var A=window.ACCES||{salt:'',iter:100000,users:[]},de=document.documentElement;
@@ -23,11 +23,24 @@
   }
   function ok(h){try{localStorage.setItem('acces',h)}catch(e){}de.classList.remove('lock');var g=document.getElementById('gate');if(g)g.remove();}
   function valide(h){return A.users.some(function(u){return u.hash===h})}
+  function httpBase(){return A.serveur?A.serveur.replace(/^ws/,'http').replace(/\/+$/,''):''}
+  function valideDistant(h){
+    if(!A.serveur)return Promise.resolve(false);
+    var c=new AbortController(),t=setTimeout(function(){c.abort()},5000);
+    return fetch(httpBase()+'/acces',{signal:c.signal}).then(function(r){return r.json()}).then(function(j){clearTimeout(t);return (j.users||[]).some(function(u){return u.hash===h})},function(){clearTimeout(t);return false});
+  }
   function montrer(){
     var g=document.createElement('div');g.id='gate';document.body.appendChild(g);
+    function oeils(){g.querySelectorAll('input[type=password]').forEach(function(i){
+      if(i.parentNode.className==='pwb')return;
+      var w=document.createElement('span');w.className='pwb';i.parentNode.insertBefore(w,i);w.appendChild(i);
+      var b=document.createElement('button');b.type='button';b.className='oeil';b.textContent='\uD83D\uDC41';b.title='Afficher le mot de passe';
+      b.onclick=function(e){e.preventDefault();var v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'\uD83D\uDE48':'\uD83D\uDC41';i.focus()};
+      w.appendChild(b)})}
+    new MutationObserver(oeils).observe(g,{childList:true,subtree:true});
     function accueil(){
-      g.innerHTML='<form onsubmit="return false"><h1>Marius-APPS</h1><p>Accès réservé.</p><button type="button" id="b1">Se connecter en admin</button><button type="button" id="b2" class="sec">Demander la création d\u2019un compte</button></form>';
-      document.getElementById('b1').onclick=connexion;document.getElementById('b2').onclick=demande;
+      g.innerHTML='<form onsubmit="return false"><h1>Marius-APPS</h1><p>Accès réservé.</p><button type="button" id="b1">Se connecter en admin</button><button type="button" id="b3" class="sec">Se connecter avec un compte perso</button><button type="button" id="b2" class="sec">Demander la création d\u2019un compte</button></form>';
+      document.getElementById('b1').onclick=connexion;document.getElementById('b2').onclick=demande;document.getElementById('b3').onclick=perso;
     }
     function retour(){return '<button type="button" class="lien" id="bk">← Retour</button>'}
     function connexion(){
@@ -36,13 +49,32 @@
       g.querySelector('form').addEventListener('submit',function(e){
         e.preventDefault();var e2=document.getElementById('gerr');e2.textContent='';
         hache(document.getElementById('gpw').value).then(function(h){
-          if(valide(h))ok(h);else e2.textContent='Mot de passe incorrect.';
+          if(valide(h))return ok(h);
+          valideDistant(h).then(function(v){if(v)ok(h);else e2.textContent='Mot de passe incorrect.'});
         },function(){e2.textContent='Ce navigateur ne peut pas vérifier le mot de passe.'});
       });
       document.getElementById('gpw').focus();
     }
+    function perso(){
+      g.innerHTML='<form><h1>Compte perso</h1><p>Entre ton prénom et ton mot de passe.</p><input id="pp" placeholder="Prénom" autocomplete="username"><input type="password" id="pm" placeholder="Mot de passe" autocomplete="current-password"><button type="submit">Se connecter</button><div class="err" id="gerr"></div>'+retour()+'</form>';
+      document.getElementById('bk').onclick=accueil;
+      g.querySelector('form').addEventListener('submit',function(e){
+        e.preventDefault();var er=document.getElementById('gerr');er.textContent='';
+        var pre=document.getElementById('pp').value.trim().toLowerCase(),pw=document.getElementById('pm').value;
+        if(!pre||!pw){er.textContent='Remplis le prénom et le mot de passe.';return}
+        hache(pw).then(function(h){
+          if(A.users.some(function(u){return u.hash===h&&String(u.prenom||u.nom).toLowerCase()===pre}))return ok(h);
+          if(!A.serveur){er.textContent='Prénom ou mot de passe incorrect.';return}
+          var c=new AbortController(),t=setTimeout(function(){c.abort()},5000);
+          fetch(httpBase()+'/acces',{signal:c.signal}).then(function(r){return r.json()}).then(function(j){clearTimeout(t);
+            if((j.users||[]).some(function(u){return u.hash===h&&String(u.prenom||'').toLowerCase()===pre}))ok(h);else er.textContent='Prénom ou mot de passe incorrect.'},
+            function(){clearTimeout(t);er.textContent='Serveur injoignable, réessaie plus tard.'});
+        },function(){er.textContent='Ce navigateur ne peut pas vérifier le mot de passe.'});
+      });
+      document.getElementById('pp').focus();
+    }
     function demande(){
-      var F=[['dn','Nom','text',1],['dp','Prénom','text',1],['dt','Téléphone (facultatif)','tel',0],['da','Adresse','text',1],['de','E-mail','email',1],['dy','Pays','text',1]];
+      var F=[['dn','Nom','text',1],['dp','Prénom','text',1],['dt','Téléphone (facultatif)','tel',0],['da','Adresse','text',1],['de','E-mail','email',1],['dy','Pays','text',1],['dw','Mot de passe souhaité (6 caractères minimum)','password',1]];
       g.innerHTML='<form><h1>Demander un compte</h1><p>L\u2019administrateur recevra ta demande.</p>'+F.map(function(f){return '<input id="'+f[0]+'" type="'+f[2]+'" placeholder="'+f[1]+'" maxlength="120" autocomplete="off">'}).join('')+'<label class="ck"><input type="checkbox" id="dq"> Créer un compte pour Équipes</label><label class="ck"><input type="checkbox" id="dc"> Envoyer une demande de création d\u2019un compte</label><button type="submit" id="dsend" disabled>Envoyer la demande</button><div class="err" id="gerr"></div>'+retour()+'</form>';
       g.querySelector('form').style.maxHeight='92vh';g.querySelector('form').style.overflowY='auto';
       document.getElementById('bk').onclick=accueil;
@@ -53,15 +85,43 @@
         F.forEach(function(f){v[f[0]]=document.getElementById(f[0]).value.trim()});
         for(var i=0;i<F.length;i++){if(F[i][3]&&!v[F[i][0]]){er.style.color='#ff7a7a';er.textContent='Remplis : '+F[i][1];return}}
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.de)){er.style.color='#ff7a7a';er.textContent='E-mail invalide.';return}
-        var corps='Demande de création de compte Marius-APPS\nNom : '+v.dn+'\nPrénom : '+v.dp+'\nTéléphone : '+(v.dt||'(non donné)')+'\nAdresse : '+v.da+'\nE-mail : '+v.de+'\nPays : '+v.dy+'\nCompte Équipes : '+(document.getElementById('dq').checked?'oui':'non');
-        if(A.email){
-          window.location.href='mailto:'+A.email+'?subject='+encodeURIComponent('Demande de compte Marius-APPS')+'&body='+encodeURIComponent(corps);
-          er.style.color='#7fe3a0';er.textContent='Ton application e-mail s\u2019ouvre : envoie le message.';
-        }else{
-          er.style.color='#ff7a7a';er.textContent='Envoie ce texte à l\u2019administrateur : '+corps.replace(/\n/g,' / ');
+        if(v.dw.length<6){er.style.color='#ff7a7a';er.textContent='Mot de passe : 6 caractères minimum.';return}
+        var eq=document.getElementById('dq').checked;
+        var corps='Demande de création de compte Marius-APPS\nNom : '+v.dn+'\nPrénom : '+v.dp+'\nTéléphone : '+(v.dt||'(non donné)')+'\nAdresse : '+v.da+'\nE-mail : '+v.de+'\nPays : '+v.dy+'\nCompte Équipes : '+(eq?'oui':'non');
+        function parMail(){
+          if(A.email){
+            window.location.href='mailto:'+A.email+'?subject='+encodeURIComponent('Demande de compte Marius-APPS')+'&body='+encodeURIComponent(corps);
+            er.style.color='#7fe3a0';er.textContent='Ton application e-mail s\u2019ouvre : envoie le message.';
+          }else{
+            er.style.color='#ff7a7a';er.textContent='Envoie ce texte à l\u2019administrateur : '+corps.replace(/\n/g,' / ');
+          }
         }
+        if(!A.serveur){parMail();return}
+        var btn=document.getElementById('dsend');btn.disabled=true;er.style.color='#8fa6cc';er.textContent='Envoi de ta demande…';
+        hache(v.dw).then(function(sh){
+          var ws;try{ws=new WebSocket(A.serveur)}catch(x){btn.disabled=false;parMail();return}
+          var fini=false,t=setTimeout(function(){if(!fini){fini=true;try{ws.close()}catch(x){}btn.disabled=false;er.textContent='';parMail()}},8000);
+          ws.onopen=function(){ws.send(JSON.stringify({type:'demande',nom:v.dn,prenom:v.dp,tel:v.dt,adresse:v.da,email:v.de,pays:v.dy,equipes:eq,pw:v.dw,siteHash:sh}))};
+          ws.onerror=function(){if(!fini){fini=true;clearTimeout(t);btn.disabled=false;er.textContent='';parMail()}};
+          ws.onmessage=function(ev){var m=JSON.parse(ev.data);
+            if(m.type==='error'){fini=true;clearTimeout(t);btn.disabled=false;er.style.color='#ff7a7a';er.textContent=m.msg;ws.close()}
+            else if(m.type==='init'&&!fini){fini=true;clearTimeout(t);essai(ws,m)}};
+        },function(){btn.disabled=false;parMail()});
       });
       document.getElementById('dn').focus();
+    }
+    function essai(ws,init){
+      var moi=init.me.pre,admin='marius',liste=[];
+      g.innerHTML='<form onsubmit="return false" style="width:min(94vw,420px)"><h1>Essai d\u2019Équipes</h1><p id="et">Ta demande est envoyée. Discute avec Marius en attendant sa réponse.</p><div id="el" style="height:38vh;overflow-y:auto;text-align:left;background:#070d1a;border:1px solid #2a4a80;border-radius:10px;padding:10px;font-size:14px"></div><input id="ei" placeholder="Écrire à Marius…" maxlength="500" style="margin-top:10px"><button type="button" id="es">Envoyer</button><div class="err" id="ee"></div></form>';
+      function dessine(){var el=document.getElementById('el');el.innerHTML='';liste.forEach(function(m){var d=document.createElement('div');d.style.cssText='margin:6px 0;padding:6px 10px;border-radius:10px;max-width:85%;white-space:pre-wrap;word-break:break-word;'+(m.from===moi.toLowerCase()?'background:#1f5fbf;margin-left:auto':'background:#1b2a47');d.textContent=String(m.text).split('\n\nPour accepter')[0];el.appendChild(d)});el.scrollTop=el.scrollHeight}
+      function envoie(){var i=document.getElementById('ei'),t=i.value.trim();if(!t)return;ws.send(JSON.stringify({type:'msg',to:admin,text:t}));i.value=''}
+      document.getElementById('es').onclick=envoie;document.getElementById('ei').addEventListener('keydown',function(e){if(e.key==='Enter')envoie()});
+      ws.onmessage=function(ev){var m=JSON.parse(ev.data);
+        if(m.type==='msg'){liste.push(m.m);dessine()}
+        else if(m.type==='error'){document.getElementById('ee').textContent=m.msg}
+        else if(m.type==='demande_acceptee'){document.getElementById('et').textContent=m.equipes?'✅ Demande acceptée ! Ton compte Équipes est créé. Tu peux maintenant te connecter au site avec ton mot de passe.':'✅ Demande acceptée ! Tu peux maintenant te connecter au site avec ton mot de passe.';var b=document.createElement('button');b.textContent='Aller à la connexion';b.onclick=function(){ws.close();connexion()};document.getElementById('ee').after(b)}};
+      ws.send(JSON.stringify({type:'history',with:admin}));
+      ws.onclose=function(){var e=document.getElementById('ee');if(e)e.textContent='Connexion fermée.'};
     }
     accueil();
   }
