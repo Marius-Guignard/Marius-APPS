@@ -2,6 +2,76 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="acces.js"></script>
+<style>html.lock body>*:not(#gate){display:none!important}html.lock body{background:#05070d}
+#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070d;color:#e8f0ff;font-family:system-ui,sans-serif;z-index:99999}
+#gate form{background:#0d1424;border:1px solid #1f3a66;border-radius:16px;padding:28px;width:min(88vw,340px);text-align:center;box-shadow:0 0 40px #0a3a8a55}
+#gate h1{font-size:22px;margin:0 0 6px}#gate p{margin:0 0 16px;color:#8fa6cc;font-size:14px}
+#gate input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a4a80;background:#070d1a;color:#fff;font-size:16px}
+#gate button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#1fa34a;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+#gate button.sec{background:#1b3a6b}#gate button.lien{background:none;color:#8fa6cc;font-weight:400;font-size:14px}#gate input+input{margin-top:8px}#gate label.ck{display:flex;align-items:center;gap:10px;text-align:left;margin-top:12px;font-size:14px;color:#c9d8f5;cursor:pointer}#gate label.ck input{width:20px;height:20px;margin:0;flex:none;accent-color:#1fa34a}#gate button:disabled{background:#3a4254;color:#8a93a6;cursor:not-allowed}#gate .err{color:#ff7a7a;min-height:18px;margin-top:10px;font-size:13px}</style>
+<script>
+(function(){
+  var A=window.ACCES||{salt:'',iter:100000,users:[]},de=document.documentElement;
+  de.classList.add('lock');
+  function hex(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+  function hache(pw){
+    if(!window.crypto||!crypto.subtle)return Promise.reject();
+    var enc=new TextEncoder();
+    return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){
+      return crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(A.salt),iterations:A.iter,hash:'SHA-256'},k,256)}).then(hex);
+  }
+  function ok(h){try{localStorage.setItem('acces',h)}catch(e){}de.classList.remove('lock');var g=document.getElementById('gate');if(g)g.remove();}
+  function valide(h){return A.users.some(function(u){return u.hash===h})}
+  function montrer(){
+    var g=document.createElement('div');g.id='gate';document.body.appendChild(g);
+    function accueil(){
+      g.innerHTML='<form onsubmit="return false"><h1>Marius-APPS</h1><p>Accès réservé.</p><button type="button" id="b1">Se connecter en admin</button><button type="button" id="b2" class="sec">Demander la création d\u2019un compte</button></form>';
+      document.getElementById('b1').onclick=connexion;document.getElementById('b2').onclick=demande;
+    }
+    function retour(){return '<button type="button" class="lien" id="bk">← Retour</button>'}
+    function connexion(){
+      g.innerHTML='<form><h1>Connexion</h1><p>Entre ton mot de passe.</p><input type="password" id="gpw" placeholder="Mot de passe" autocomplete="current-password"><button type="submit">Entrer</button><div class="err" id="gerr"></div>'+retour()+'</form>';
+      document.getElementById('bk').onclick=accueil;
+      g.querySelector('form').addEventListener('submit',function(e){
+        e.preventDefault();var e2=document.getElementById('gerr');e2.textContent='';
+        hache(document.getElementById('gpw').value).then(function(h){
+          if(valide(h))ok(h);else e2.textContent='Mot de passe incorrect.';
+        },function(){e2.textContent='Ce navigateur ne peut pas vérifier le mot de passe.'});
+      });
+      document.getElementById('gpw').focus();
+    }
+    function demande(){
+      var F=[['dn','Nom','text',1],['dp','Prénom','text',1],['dt','Téléphone (facultatif)','tel',0],['da','Adresse','text',1],['de','E-mail','email',1],['dy','Pays','text',1]];
+      g.innerHTML='<form><h1>Demander un compte</h1><p>L\u2019administrateur recevra ta demande.</p>'+F.map(function(f){return '<input id="'+f[0]+'" type="'+f[2]+'" placeholder="'+f[1]+'" maxlength="120" autocomplete="off">'}).join('')+'<label class="ck"><input type="checkbox" id="dq"> Créer un compte pour Équipes</label><label class="ck"><input type="checkbox" id="dc"> Envoyer une demande de création d\u2019un compte</label><button type="submit" id="dsend" disabled>Envoyer la demande</button><div class="err" id="gerr"></div>'+retour()+'</form>';
+      g.querySelector('form').style.maxHeight='92vh';g.querySelector('form').style.overflowY='auto';
+      document.getElementById('bk').onclick=accueil;
+      document.getElementById('dc').onchange=function(){document.getElementById('dsend').disabled=!this.checked};
+      g.querySelector('form').addEventListener('submit',function(e){
+        e.preventDefault();var er=document.getElementById('gerr'),v={};
+        if(!document.getElementById('dc').checked)return;
+        F.forEach(function(f){v[f[0]]=document.getElementById(f[0]).value.trim()});
+        for(var i=0;i<F.length;i++){if(F[i][3]&&!v[F[i][0]]){er.style.color='#ff7a7a';er.textContent='Remplis : '+F[i][1];return}}
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.de)){er.style.color='#ff7a7a';er.textContent='E-mail invalide.';return}
+        var corps='Demande de création de compte Marius-APPS\nNom : '+v.dn+'\nPrénom : '+v.dp+'\nTéléphone : '+(v.dt||'(non donné)')+'\nAdresse : '+v.da+'\nE-mail : '+v.de+'\nPays : '+v.dy+'\nCompte Équipes : '+(document.getElementById('dq').checked?'oui':'non');
+        if(A.email){
+          window.location.href='mailto:'+A.email+'?subject='+encodeURIComponent('Demande de compte Marius-APPS')+'&body='+encodeURIComponent(corps);
+          er.style.color='#7fe3a0';er.textContent='Ton application e-mail s\u2019ouvre : envoie le message.';
+        }else{
+          er.style.color='#ff7a7a';er.textContent='Envoie ce texte à l\u2019administrateur : '+corps.replace(/\n/g,' / ');
+        }
+      });
+      document.getElementById('dn').focus();
+    }
+    accueil();
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    var h=null;try{h=localStorage.getItem('acces')}catch(e){}
+    if(h&&valide(h))ok(h);else montrer();
+  });
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marius-APPS — Cubix, Conducteur de véhicule, Équipes</title>
 <meta name="description" content="Marius-APPS : mes applications gratuites — Cubix (jeu de construction en voxels, jouer en ligne ou installer), Conducteur de véhicule (jeu de conduite de bus en 3D) et Équipes (messagerie avec appels audio et vidéo).">
