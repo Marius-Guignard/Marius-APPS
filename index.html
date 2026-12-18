@@ -74,7 +74,7 @@
       document.getElementById('pp').focus();
     }
     function demande(){
-      var F=[['dn','Nom','text',1],['dp','Prénom','text',1],['dt','Téléphone (facultatif)','tel',0],['da','Adresse','text',1],['de','E-mail','email',1],['dy','Pays','text',1],['dw','Mot de passe souhaité (6 caractères minimum)','password',1]];
+      var F=[['dn','Nom','text',1],['dp','Prénom','text',1],['dt','Téléphone (facultatif)','tel',0],['da','Adresse (facultatif)','text',0],['de','E-mail (facultatif)','email',0],['dy','Pays (facultatif)','text',0],['dw','Mot de passe souhaité (6 caractères minimum)','password',1]];
       g.innerHTML='<form><h1>Demander un compte</h1><p>L\u2019administrateur recevra ta demande.</p>'+F.map(function(f){return '<input id="'+f[0]+'" type="'+f[2]+'" placeholder="'+f[1]+'" maxlength="120" autocomplete="off">'}).join('')+'<label class="ck"><input type="checkbox" id="dq"> Créer un compte pour Équipes</label><label class="ck"><input type="checkbox" id="dc"> Envoyer une demande de création d\u2019un compte</label><button type="submit" id="dsend" disabled>Envoyer la demande</button><div class="err" id="gerr"></div>'+retour()+'</form>';
       g.querySelector('form').style.maxHeight='92vh';g.querySelector('form').style.overflowY='auto';
       document.getElementById('bk').onclick=accueil;
@@ -84,10 +84,10 @@
         if(!document.getElementById('dc').checked)return;
         F.forEach(function(f){v[f[0]]=document.getElementById(f[0]).value.trim()});
         for(var i=0;i<F.length;i++){if(F[i][3]&&!v[F[i][0]]){er.style.color='#ff7a7a';er.textContent='Remplis : '+F[i][1];return}}
-        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.de)){er.style.color='#ff7a7a';er.textContent='E-mail invalide.';return}
+        if(v.de&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.de)){er.style.color='#ff7a7a';er.textContent='E-mail invalide.';return}
         if(v.dw.length<6){er.style.color='#ff7a7a';er.textContent='Mot de passe : 6 caractères minimum.';return}
         var eq=document.getElementById('dq').checked;
-        var corps='Demande de création de compte Marius-APPS\nNom : '+v.dn+'\nPrénom : '+v.dp+'\nTéléphone : '+(v.dt||'(non donné)')+'\nAdresse : '+v.da+'\nE-mail : '+v.de+'\nPays : '+v.dy+'\nCompte Équipes : '+(eq?'oui':'non');
+        var corps='Demande de création de compte Marius-APPS\nNom : '+v.dn+'\nPrénom : '+v.dp+'\nTéléphone : '+(v.dt||'(non donné)')+'\nAdresse : '+(v.da||'(non donné)')+'\nE-mail : '+(v.de||'(non donné)')+'\nPays : '+(v.dy||'(non donné)')+'\nCompte Équipes : '+(eq?'oui':'non');
         function parMail(){
           if(A.email){
             window.location.href='mailto:'+A.email+'?subject='+encodeURIComponent('Demande de compte Marius-APPS')+'&body='+encodeURIComponent(corps);
@@ -119,7 +119,7 @@
       ws.onmessage=function(ev){var m=JSON.parse(ev.data);
         if(m.type==='msg'){liste.push(m.m);dessine()}
         else if(m.type==='error'){document.getElementById('ee').textContent=m.msg}
-        else if(m.type==='demande_acceptee'){document.getElementById('et').textContent=m.equipes?'✅ Demande acceptée ! Ton compte Équipes est créé. Tu peux maintenant te connecter au site avec ton mot de passe.':'✅ Demande acceptée ! Tu peux maintenant te connecter au site avec ton mot de passe.';var b=document.createElement('button');b.textContent='Aller à la connexion';b.onclick=function(){ws.close();connexion()};document.getElementById('ee').after(b)}};
+        else if(m.type==='demande_acceptee'){ws.onclose=null;ws.close();g.innerHTML='<form onsubmit="return false"><h1>\u2705</h1><p style="font-size:18px">Votre compte a bien \u00e9t\u00e9 cr\u00e9\u00e9.</p><button type="button" id="bacc">Retour \u00e0 la page d\u2019accueil</button></form>';document.getElementById('bacc').onclick=accueil}};
       ws.send(JSON.stringify({type:'history',with:admin}));
       ws.onclose=function(){var e=document.getElementById('ee');if(e)e.textContent='Connexion fermée.'};
     }
